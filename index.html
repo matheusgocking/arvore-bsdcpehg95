@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow,noarchive"><title>Árvore da Família</title><meta charset="utf-8"><meta name="description" content="A história da nossa família, de geração em geração."><meta property="og:title" content="Árvore da Família"><meta property="og:description" content="Entre, ache o seu lugar e coloque as fotos e histórias que faltam."><meta name="theme-color" content="#f8efd9"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta name="robots" content="noindex,nofollow,noarchive"><title>Árvore da Família</title><meta charset="utf-8"><meta name="description" content="A história da nossa família, de geração em geração."><meta property="og:title" content="Árvore da Família"><meta property="og:description" content="Entre, ache o seu lugar e coloque as fotos e histórias que faltam."><meta name="theme-color" content="#f8efd9"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta property="og:image" content="https://matheusgocking.github.io/arvore-bsdcpehg95/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"></head><body>
 
 <title>Árvore da Família</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -591,6 +591,9 @@ body>.top{order:-3}
 .indice{background:var(--bg);border-radius:0 0 12px 12px}
 .desc{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px 30px}.desc b{font:700 20px/1.2 var(--serif)}.desc p{margin:4px 0;font-size:15.5px;line-height:1.5}.desc>div{border-top:1px solid var(--line);padding-top:12px}
 .hst img{height:auto}
+.main{min-height:0}.centro{min-height:0}
+.lk{display:block}.lk+.lk{margin-top:6px}
+@media (max-width:760px){.era.cam{display:none}.modos{top:10px}}
 </style>
 
 <header class="top">
@@ -731,7 +734,7 @@ function lifeShort(p){
   else if(b)s="† "+b;
   else if(p.falecimento)s="†";
   else return p.localNascimento||"";
-  return ag?s+" "+ag:s;
+  return ag?s+" "+ag.replace(/ anos?\)/,")"):s;
 }
 const sexCls=p=>p&&p.sexo==="m"?"sxm":p&&p.sexo==="f"?"sxf":"";
 const byName=(a,b)=>name(a).localeCompare(name(b),"pt-BR");
@@ -992,7 +995,7 @@ function computeLayout(){
 function fitBounds(L){
   let mx=0,my=0;
   Object.keys(L.x).forEach(i=>{mx=Math.max(mx,L.x[i]+W);my=Math.max(my,L.y[i]+H)});
-  L.maxX=mx+GAP_UNIT+40;L.maxY=my+80;
+  L.maxX=mx+GAP_UNIT+70;L.maxY=my+100;
 }
 
 function render(){
@@ -1146,8 +1149,8 @@ $("vCam").onclick=()=>irPara("caminho");
 $("vHist").onclick=()=>irPara("historia");
 $("vAlb").onclick=()=>irPara("album");
 $("vFam").onclick=()=>irPara("familia");
-$("vToda").onclick=()=>{const t=cur||eu||focusId();focus=t;view="toda";saveView();selected=innerWidth>760?t:null;render();setTimeout(()=>focusOn(t),60)};
-$("mCx").onclick=()=>{modoArv="caixas";try{localStorage.setItem("arvore-modo",modoArv)}catch(e){}render();setTimeout(()=>focusOn(focusId()),60)};
+$("vToda").onclick=()=>{const t=cur||eu||focusId();focus=t;view="toda";saveView();selected=innerWidth>760?t:null;render();setTimeout(()=>enquadra(t),60)};
+$("mCx").onclick=()=>{modoArv="caixas";try{localStorage.setItem("arvore-modo",modoArv)}catch(e){}render();setTimeout(()=>enquadra(focusId()),60)};
 $("mLq").onclick=()=>{modoArv="leque";try{localStorage.setItem("arvore-modo",modoArv)}catch(e){}$("scroller").dataset.lq="";render()};
 const ligar=root=>root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goTo(b.dataset.go));
 $("openAll").onclick=()=>{collapsed.clear();saveView();render()};
@@ -1177,6 +1180,18 @@ function applyScale(){
   const t=$("tree");t.style.transform=`scale(${scale})`;
   $("sizer").style.width=(pos.maxX||0)*scale+"px";$("sizer").style.height=(pos.maxY||0)*scale+"px";
 }
+// abre mostrando a pessoa com os pais e avós, no tamanho que couber
+function enquadra(id){
+  if(!pos.x||pos.x[id]==null)return;
+  const sc=$("scroller"),cw=sc.clientWidth,ch=sc.clientHeight,vis=a=>a.filter(i=>pos.x[i]!=null);
+  const pais=vis(parentsOf(id)),avos=vis(pais.flatMap(parentsOf)),min=innerWidth<=760?.6:.7;let g,s;
+  for(const l of [[id,...pais,...avos],[id,...pais],[id]]){
+    g={a:Math.min(...l.map(i=>pos.x[i])),b:Math.max(...l.map(i=>pos.x[i]+W)),c:Math.min(...l.map(i=>pos.y[i])),d:Math.max(...l.map(i=>pos.y[i]+H))};
+    s=Math.min(1,(cw-36)/(g.b-g.a),(ch-96)/(g.d-g.c));if(s>=min)break;
+  }
+  scale=Math.max(min,Math.round(s*100)/100);applyScale();
+  sc.scrollTo({left:(g.a+g.b)/2*scale-cw/2,top:(g.c+g.d)/2*scale-ch/2-14,behavior:"instant"});
+}
 function focusOn(id){
   if(!pos.x||pos.x[id]==null)return;
   const sc=$("scroller");
@@ -1201,7 +1216,7 @@ try{const s=JSON.parse(localStorage.getItem("arvore-partes")||"null");if(Array.i
 function saveSecs(){try{localStorage.setItem("arvore-partes",JSON.stringify([...openSecs]))}catch(e){}}
 function linkList(ids){
   if(!ids.length)return '<span class="none">Ninguém registrado.</span>';
-  return ids.sort(byName).map(i=>`<button class="link" data-go="${escT(i)}">${escT(name(i))}</button>`).join(", ");
+  return ids.sort(byName).map(i=>`<span class="lk"><button class="link" data-go="${escT(i)}">${escT(name(i))}</button></span>`).join("");
 }
 const firstLine=s=>String(s||"").split(/\n|(?<=\.)\s/)[0].slice(0,70);
 function sec(key,title,preview,body){
@@ -1270,7 +1285,7 @@ function renderPanel(){
 /* ---------- caminho: uma pessoa por vez, subindo ---------- */
 let trail=[];
 function eraFor(y){
-  const e=$("era");if(!y){e.hidden=true;return}
+  const e=$("era");e.classList.toggle("cam",view==="caminho");if(!y){e.hidden=true;return}
   e.hidden=false;$("eraC").textContent=centuryOf(y);$("eraY").textContent=y;
 }
 function tintFor(y){
@@ -1311,7 +1326,7 @@ function renderJourney(){
   </div>`;
   wireBody(j,cur);
   const jo=$("jOld");if(jo)jo.onclick=()=>{trail=[cur,...oldP];cur=oldP[oldP.length-1];render();$("jour").scrollTop=0};
-  $("jTree").onclick=()=>{selected=innerWidth>760?cur:null;focus=cur;view="toda";saveView();render();setTimeout(()=>focusOn(cur),60)};
+  $("jTree").onclick=()=>{selected=innerWidth>760?cur:null;focus=cur;view="toda";saveView();render();setTimeout(()=>enquadra(cur),60)};
   eraAnim(year(p.nascimento)||year(p.falecimento));
 }
 
@@ -1337,7 +1352,7 @@ let tmObs=null,playing=false,playRaf=0,eraShown=0,eraRaf=0;
 function eraAnim(y){
   // o ano do canto corre até o novo valor, como contador de filme
   y=+y;if(!y)return;
-  const e=$("era");e.hidden=false;$("eraC").textContent=centuryOf(y);
+  const e=$("era");e.classList.toggle("cam",view==="caminho");e.hidden=false;$("eraC").textContent=centuryOf(y);
   if(!eraShown||matchMedia("(prefers-reduced-motion: reduce)").matches){eraShown=y;$("eraY").textContent=y;return}
   cancelAnimationFrame(eraRaf);const from=eraShown,t0=performance.now();
   const step=t=>{const k=Math.min(1,(t-t0)/500);const v=Math.round(from+(y-from)*k);$("eraY").textContent=v;if(k<1)eraRaf=requestAnimationFrame(step);else eraShown=y};
@@ -1795,6 +1810,11 @@ function escutarFamilia(){
   if(!offR)offR=db.collection("recados").orderBy("em","desc").limit(40).onSnapshot(s=>{recados=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="familia")pintarRecados()},()=>{offR=null});
   if(!offH)offH=db.collection("historico").orderBy("em","desc").limit(25).onSnapshot(s=>{novas=s.docs.map(d=>({id:d.id,...d.data()}));if(view==="familia")pintarNovas()},()=>{offH=null});
   if(!placar)lerPlacar();
+  const z=$("fmZap");if(z)z.onclick=async()=>{
+    const url=location.origin+location.pathname,text="Esta é a árvore da nossa família! Abra o link, escreva seu nome e veja de onde a gente veio:";
+    if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:"Árvore da Família",text,url})}catch(e){}return}
+    window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener");
+  };
 }
 function calarFamilia(){if(offR)offR();if(offH)offH();offR=offH=null}
 async function lerPlacar(){try{const q=await db.collection("placar").orderBy("pontos","desc").limit(8).get();placar=q.docs.map(d=>d.data());pintarPlacar()}catch(e){}}
@@ -1804,6 +1824,7 @@ function renderFamilia(){
   v.innerHTML=`<div class="larg">
   ${canEd?"":`<section><div class="convite" style="grid-template-columns:1fr"><div><h3>Você é da família?</h3><p style="font-size:16px;margin:0 0 14px">Escreva seu nome e você já adiciona parentes, coloca fotos, escreve recados e entra no placar do jogo.</p><button class="btn primary grande" id="fmE">Participar</button></div></div></section>`}
   ${papel==="dono"?'<section id="fmConv"><h2>Convidar a família</h2><div id="fmC"><p class="hint">Preparando o convite...</p></div></section>':""}
+  ${papel==="dono"?"":'<p style="margin:0 0 26px"><button class="btn" id="fmZap">Mandar a árvore para um parente</button></p>'}
   <section><h2>Que parente é esse?</h2><p class="guia">Escolha duas pessoas e veja o parentesco e o caminho entre elas.</p>
     <div class="duas"><div class="esc"><label for="pA">Primeira pessoa</label><input id="pA" type="search" autocomplete="off" placeholder="Escreva um nome" value="${famA?escT(name(famA)):""}"><div class="results" id="pAr" hidden></div></div>
     <div class="esc"><label for="pB">Segunda pessoa</label><input id="pB" type="search" autocomplete="off" placeholder="Escreva outro nome" value="${famB?escT(name(famB)):""}"><div class="results" id="pBr" hidden></div></div></div>
@@ -1929,7 +1950,7 @@ function jogar(){
 }
 
 /* ---------- leque: antepassados em meia-lua ---------- */
-let modoArv="caixas";try{if(localStorage.getItem("arvore-modo")==="leque")modoArv="leque"}catch(e){}
+let modoArv=innerWidth<=760?"leque":"caixas";try{modoArv=localStorage.getItem("arvore-modo")||modoArv}catch(e){}
 function renderLeque(){
   const f=focusId(),N=5,cw=$("scroller").clientWidth||900,Rm=Math.max(430,Math.min(620,cw/2-30)),r0=Rm*.2,w=(Rm-r0)/N,cx=Rm+30,cy=Rm+64;
   const pt=(r,a)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];let h="";
@@ -1953,7 +1974,7 @@ function renderLeque(){
   $("tree").innerHTML=`<svg class="leque" width="${W_}" height="${H_}" viewBox="0 0 ${W_} ${H_}">${h}<g tabindex="0" role="button" data-lq="${escT(f)}" aria-label="${escT(pf.nome)}"><path class="fatia ${pf.sexo==="m"?"m":pf.sexo==="f"?"f":"n"}" d="M${cx-r0+4},${cy}A${r0-4},${r0-4} 0 0 1 ${cx+r0-4},${cy}Z"/><text x="${cx}" y="${cy-r0*.42}" text-anchor="middle" font-size="19"><tspan x="${cx}">${escT(ab[0])}</tspan><tspan x="${cx}" dy="1.05em">${escT(ab.length>1?ab[ab.length-1]:"")}</tspan></text></g></svg>`;
   pos={x:{},y:{},maxX:W_,maxY:H_};$("tree").style.width=W_+"px";$("tree").style.height=H_+"px";applyScale();
   $("tree").querySelectorAll("[data-lq]").forEach(e=>{const go=()=>{selected=e.dataset.lq;$("tree").querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));e.classList.add("sel");renderPanel()};e.onclick=go;e.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();go()}}});
-  const sc=$("scroller");if(sc.dataset.lq!==f){sc.dataset.lq=f;requestAnimationFrame(()=>{sc.scrollLeft=(W_*scale-sc.clientWidth)/2;sc.scrollTop=innerWidth<760?H_*scale-sc.clientHeight:0})}
+  const sc=$("scroller");if(sc.dataset.lq!==f){sc.dataset.lq=f;scale=innerWidth<=760?.75:1;applyScale();requestAnimationFrame(()=>sc.scrollTo({left:(W_*scale-sc.clientWidth)/2,top:innerWidth<760?H_*scale-sc.clientHeight:0,behavior:"instant"}))}
 }
 
 /* ---------- mapa: onde a família estava em cada ano ----------
@@ -2221,7 +2242,7 @@ async function start(){
   people=new Map([...todos].filter(([k,p])=>!p.apagado).map(([k,p])=>[k,limpa(p)]));
   const abrir=()=>{
     if(loaded||!people.size)return;loaded=true;edKnown=true;mexeu();if(eu&&!people.has(eu))eu=null;
-    cur=eu||focusId();selected=cur;render();if(view==="toda")setTimeout(()=>focusOn(cur),80);
+    cur=eu||focusId();selected=cur;render();if(view==="toda")setTimeout(()=>enquadra(cur),80);
   };
   if(!fb){abrir();if(!loaded)$("empty").innerHTML='<div><h2>A árvore não abriu aqui</h2><p>Confira a internet e recarregue a página.</p></div>';else{status("Sem internet: dá para ver a árvore, mas não para mudar.");if(!eu)showWho()}return}
   fb.initializeApp(FBCFG);db=fb.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
