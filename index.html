@@ -718,7 +718,7 @@ const isDead=p=>!!(p&&(p.falecimento||(+year(p.nascimento)&&+year(p.nascimento)<
 function ageOf(p){
   const b=dmy(p.nascimento);if(!b)return null;
   let e;
-  if(isDead(p)){e=dmy(p.falecimento);if(!e)return null}
+  if(isDead(p)){if(/^\s*(antes|depois) de/i.test(p.falecimento||""))return null;e=dmy(p.falecimento);if(!e)return null}
   else{const t=new Date();e={d:t.getDate(),m:t.getMonth()+1,y:t.getFullYear()}}
   let a=e.y-b.y;
   if(b.m&&e.m){if(e.m<b.m||(e.m===b.m&&b.d&&e.d&&e.d<b.d))a--}
@@ -729,9 +729,10 @@ function ageTxt(p){const g=ageOf(p);if(!g)return "";return "("+(g.approx?"~":"")
 function lifeShort(p){
   const a=year(p.nascimento),b=year(p.falecimento),ag=ageTxt(p);
   let s;
-  if(a&&b)s=a+" – "+b;
+  const vago=(/^\s*(antes|depois) de/i.exec(p.falecimento||"")||[])[0]||"",ate=vago?vago.trim().toLowerCase()+" "+b:b;
+  if(a&&b)s=a+" – "+ate;
   else if(a)s=(isDead(p)?a+" – †":"n. "+a);
-  else if(b)s="† "+b;
+  else if(b)s="† "+ate;
   else if(p.falecimento)s="†";
   else return p.localNascimento||"";
   return ag?s+" "+ag.replace(/ anos?\)/,")"):s;
