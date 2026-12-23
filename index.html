@@ -625,7 +625,7 @@ body>.top{order:-3}
       <div class="hits" id="whoHits"></div>
     </div>
     <button class="linkbtn skip" id="whoSkip">Entrar sem escolher ninguém</button>
-    <p class="grafia" id="whoGrafia">O sobrenome mudou no caminho: <b>Göcking</b> na Pomerânia, <b>Goecking</b> em Minas Gerais e <b>Gocking</b> nos documentos do Odecir, no Espírito Santo. O mais antigo achado é Carl Göcking, que casou em Stettin em 1821. Na família da Ana Clara, <b>Cagnin</b>, de Noale, no Vêneto, virou <b>Canhim</b>, que ainda se pronuncia “Cain”.</p>
+    <p class="grafia" id="whoGrafia">O sobrenome mudou no caminho: <b>Göcking</b> na Pomerânia, <b>Goecking</b> em Minas Gerais e <b>Gocking</b> nos documentos do Odecir, no Espírito Santo. O mais antigo achado é Carl Göcking, que casou em Ueckermünde em 1821. Na família da Ana Clara, <b>Cagnin</b>, de Noale, no Vêneto, virou <b>Canhim</b>, que ainda se pronuncia “Cain”.</p>
   </div>
 </div>
 <div class="status" id="status" hidden></div>
@@ -1334,7 +1334,7 @@ function renderJourney(){
 /* ---------- linha do tempo ---------- */
 // fatos históricos conferidos em fontes abertas (Wikipédia em português), para dar contexto à família
 const HIST=[
-  {y:1720,t:"Stettin, onde a família Göcking aparece em 1821, sai do domínio sueco e passa à Prússia.",s:"Wikipédia, Szczecin"},
+  {y:1720,t:"Stettin, a capital da Pomerânia, sai do domínio sueco e passa à Prússia.",s:"Wikipédia, Szczecin"},
   {y:1822,t:"Independência do Brasil, em 7 de setembro, às margens do Ipiranga.",s:"Wikipédia, Independência do Brasil"},
   {y:1847,t:"Teófilo Otoni funda a Companhia de Comércio e Navegação do Mucuri, que vai trazer colonos ao nordeste de Minas.",s:"Wikipédia, Teófilo Otoni"},
   {y:1853,t:"Em 7 de setembro nasce Filadélfia, o núcleo que vira a cidade de Teófilo Otoni.",s:"Wikipédia, Teófilo Otoni"},
@@ -1998,7 +1998,8 @@ const GAZ=[
   [/sao paulo, sp|^sao paulo$/,"São Paulo",-23.55,-46.63],
   [/rio de janeiro/,"Rio de Janeiro",-22.91,-43.17],
   [/stettin|szczecin/,"Stettin",53.43,14.55],
-  [/ickermunde|penkun/,"Ickermünde",53.30,14.24],
+  [/ickermunde|ueckermunde/,"Ueckermünde",53.74,14.05],
+  [/penkun/,"Penkun",53.30,14.24],
   [/lippehne|lipiany/,"Lippehne",53.00,14.97],
   [/othfresen/,"Othfresen",52.04,10.36],
   [/suhl|goldlauter|heidersbach/,"Suhl",50.61,10.69],
@@ -2021,7 +2022,7 @@ function mapModel(){
     const dm=/,\s*em\s+(.+)$/i.exec(p.falecimento||"");const dp=dm?mpPl(dm[1]):null;
     if(bp&&by)ev.push({y:by,t:"nasce",id,pl:bp});
     if(dp&&dy)ev.push({y:dy,t:"morre",id,pl:dp});
-    (p.marcos||[]).forEach(m=>{if(m&&+m.ano)ev.push({y:+m.ano,t:"marco",id,tx:m.texto||"",pl:/stettin/i.test(m.texto||"")?mpPl("stettin"):(/cachoeiro/i.test(m.texto||"")?mpPl("cachoeiro"):null)})});
+    (p.marcos||[]).forEach(m=>{if(m&&+m.ano)ev.push({y:+m.ano,t:"marco",id,tx:m.texto||"",pl:/ueckerm/i.test(m.texto||"")?mpPl("ueckermunde"):/stettin/i.test(m.texto||"")?mpPl("stettin"):(/cachoeiro/i.test(m.texto||"")?mpPl("cachoeiro"):null)})});
     const end=dy||(isDead(p)?(by?by+65:null):NOW);
     st.set(id,{id,by,dy,end,bp,dp,mvY:null,to:null,p});
   });
