@@ -585,6 +585,10 @@ body>.top{order:-3}
 .who p{font-size:16px}
 .lupa{position:absolute;z-index:6;right:22px;bottom:22px;display:flex;flex-direction:column;gap:8px}.lupa .btn{width:46px;height:46px;font-size:22px}
 .tempo .hs-globe{flex:1 1 34%;min-height:180px}.tempo .tm-x{flex:1 1 66%}
+.gt{font:700 24px/1.2 var(--serif);margin:30px 0 14px}.gente .acoes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.dialog .corrente{flex-direction:column;overflow:visible;gap:4px}.dialog .corrente .el{flex-direction:row;width:auto;text-align:left;gap:14px;min-height:52px}.dialog .corrente .av{width:46px;height:46px;font-size:15px}.dialog .corrente .nm{font-size:18px}.dialog .corrente .lig{align-self:flex-start;transform:none;margin:0 0 0 24px;width:auto;border-top:0;border-left:2.5px solid var(--branch);padding:3px 0 3px 26px;font-size:14px}
+.indice{scrollbar-width:none}.indice::-webkit-scrollbar{display:none}
+.indice{background:var(--bg);border-radius:0 0 12px 12px}
 </style>
 
 <header class="top">
@@ -683,7 +687,7 @@ const fotoObs="IntersectionObserver" in window?new IntersectionObserver(es=>es.f
 function verFotos(root){if(root.nodeType!==1)return;const l=[...root.querySelectorAll("[data-foto]")];if(root.dataset&&root.dataset.foto)l.push(root);
   l.forEach(e=>{if(photoMap.has(e.dataset.foto))vestir(e);else if(fotoObs)fotoObs.observe(e);else vestir(e)})}
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(verFotos))).observe(document.body,{childList:true,subtree:true});
-const avatar=(p,cls)=>`<span class="${cls||"av"}"${p&&p.foto?fa(p.foto):""} aria-hidden="true">${p&&p.foto?"":escT(initials(p&&p.nome))}</span>`;
+const avatar=(p,cls)=>`<span class="${cls||"av"}"${p&&p.foto?fa(p.foto):retrato(p)} aria-hidden="true">${p&&p.foto?"":escT(initials(p&&p.nome))}</span>`;
 
 /* ---------- dados ---------- */
 const P=id=>people.get(id);
@@ -1240,7 +1244,7 @@ function wireBody(root,id){
   root.querySelectorAll("[data-foto1]").forEach(b=>b.onclick=()=>pedirFoto(id));
   root.querySelectorAll("[data-verf]").forEach(b=>b.onclick=()=>luzFoto(id,b.dataset.verf));
 }
-function picHtml(p,cls){return p.foto?`<div class="${cls}"${fa(p.foto)} role="img" aria-label="Foto de ${escT(p.nome||"")}"></div>`:`<div class="${cls}" aria-hidden="true">${escT(initials(p.nome))}</div>`}
+function picHtml(p,cls){return p.foto?`<div class="${cls}"${fa(p.foto)} role="img" aria-label="Foto de ${escT(p.nome||"")}"></div>`:`<div class="${cls}"${retrato(p)} aria-hidden="true">${escT(initials(p.nome))}</div>`}
 function lifeLong(p){
   const born=[p.nascimento,p.localNascimento].filter(Boolean).join(", ");
   return [born?"Nasceu em "+born:"",p.falecimento&&p.falecimento.toLowerCase()!=="sim"?"morreu em "+p.falecimento:p.falecimento?(p.sexo==="f"?"já falecida":"já falecido"):""].filter(Boolean).join(" · ")+(ageTxt(p)?" "+ageTxt(p):"");
@@ -1251,7 +1255,7 @@ function renderPanel(){
   const p=P(selected);pn.hidden=false;pn.className="panel "+sexCls(p);
   const k=kinLabel(selected);
   pn.innerHTML=`<button class="btn icon close" id="pClose" aria-label="Fechar ficha">×</button>
-    <div class="phead">${picHtml(p,"pic")}<div><h2>${escT(p.nome||"Sem nome")}</h2>${k?`<p class="kin">${escT(k)}</p>`:""}</div></div>
+    <div class="phead">${picHtml(p,"pic")}<div><h2>${escT(p.nome||"Sem nome")}</h2>${k?`<p class="kin">${escT(k)}${isHip(p)?", por suposição":""}</p>`:""}</div></div>
     <p class="life">${escT(lifeLong(p)||"Sem datas ainda.")}</p>
     ${personBody(selected)}
     <div class="row" style="margin-top:14px"><button class="btn" id="pCam">Abrir no caminho</button>${selected!==focusId()?'<button class="btn" id="pRoot">Começar a árvore por aqui</button>':""}</div>`;
@@ -1295,7 +1299,7 @@ function renderJourney(){
     ${pai||mae?`<p class="upHint">Toque para subir ${p.sexo==="f"?"pela família dela":"pela família dele"}</p>`:""}
     <div class="ups">${pai?miniBtn(pai,"Pai"):(canEd?'<button class="mini unk" style="cursor:pointer" data-add="pai"><span>+ Adicionar o pai</span></button>':'<div class="mini unk"><span>Pai: ainda não sabemos</span></div>')}${mae?miniBtn(mae,"Mãe"):(canEd?'<button class="mini unk" style="cursor:pointer" data-add="mae"><span>+ Adicionar a mãe</span></button>':'<div class="mini unk"><span>Mãe: ainda não sabemos</span></div>')}</div>
     <article class="big ${sexCls(p)}${isHip(p)?" hip":""}">
-      <div class="phead">${picHtml(p,"pic")}<div><div class="ribbon"><h2>${escT(p.nome||"Sem nome")}</h2></div>${k?`<p class="kin">${escT(k)}</p>`:""}</div></div>
+      <div class="phead">${picHtml(p,"pic")}<div><div class="ribbon"><h2>${escT(p.nome||"Sem nome")}</h2></div>${k?`<p class="kin">${escT(k)}${isHip(p)?", por suposição":""}</p>`:""}</div></div>
       <p class="life">${escT(lifeLong(p)||"Sem datas ainda.")}</p>
       ${personBody(cur)}
     </article>
@@ -1704,13 +1708,25 @@ function confirmRestore(v){
 }
 
 /* ---------- álbum: histórias, brasões, lugares, gente conhecida e fotos ---------- */
-let ACERVO={sobrenome:[],famosos:[],imagens:[],historias:[]},famosoDe=new Map();
+let ACERVO={sobrenome:[],famosos:[],imagens:[],historias:[]},famosoDe=new Map(),retratoDe=new Map();
+const retrato=p=>{const r=p&&!p.foto&&retratoDe.get(p.nome);return r?` style="background-image:url('galeria/${r}');background-size:cover;background-position:top center;color:transparent"`:""};
 const CERT={doc:["doc","Comprovado em documento"],prov:["prov","Provável"],hipo:["hipo","Suposição"],nome:["hipo","Mesmo sobrenome, parentesco não provado"],fam:["prov","Contado pela família"]};
 const certeza=c=>CERT[c]?`<span class="certeza ${CERT[c][0]}">${CERT[c][1]}</span>`:"";
 const linkOk=u=>/^https:\/\//.test(u||"");
 const fontes=fs=>(fs&&fs.length)?`<p class="fnt">Fontes: ${fs.map(f=>linkOk(f.u)?`<a href="${escT(f.u)}" target="_blank" rel="noopener">${escT(f.t)}</a>`:escT(f.t)).join(", ")}</p>`:"";
 const imgA=(im,alt)=>`<img src="galeria/${escT(im.arq)}" alt="${escT(alt||im.titulo||"")}" loading="lazy"${im.w?` width="${+im.w}" height="${+im.h}"`:""}>`;
 function fotosDaFamilia(){const o=[];people.forEach((p,id)=>(p.fotos||[]).forEach(a=>{if(fotoIdOk(a))o.push([a,id])}));return o}
+function cartaoFamoso(f){
+  const na=f.id&&people.has(f.id),r=eu&&na?parente(eu,f.id):null;
+  return `<article>${f.imagem?`<img class="ret" src="galeria/${escT(f.imagem)}" alt="Retrato de ${escT(f.nome)}" loading="lazy" title="${escT(f.credito||"")}">`:`<span class="ret" aria-hidden="true">${escT(initials(f.nome))}</span>`}<div><b>${escT(f.nome)}</b><span class="none">${escT(f.vida||"")}</span><p>${escT(f.fez)}</p><p>${escT(f.ligacao||"")}</p>
+  ${na?`<p class="acoes">${r?`<button class="btn" data-cam="${escT(f.id)}">Ver o caminho até você</button>`:""}<button class="btn" data-go="${escT(f.id)}">Abrir na árvore</button></p>`:""}${na?"":certeza(f.certeza)}${fontes(f.fontes)}${f.origem?`<p class="fnt">Imagem: <a href="${escT(f.origem)}" target="_blank" rel="noopener">${escT(f.credito)}</a></p>`:""}</div></article>`;
+}
+const verbo=r=>r.ids.some(i=>isHip(P(i)))?"seria":"é";
+function verCaminho(id){
+  const r=parente(eu,id);if(!r)return;const ov=$("overlay");
+  ov.innerHTML=`<div class="dialog" role="dialog" aria-modal="true" aria-label="Caminho até ${escT(name(id))}"><h2>${escT(name(id))} ${verbo(r)} ${escT(r.eu)}</h2>${correnteHtml(r)}<div class="acts"><button class="btn primary" id="cmX">Fechar</button></div></div>`;
+  ov.hidden=false;ligar(ov);ov.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",closeForm));$("cmX").onclick=closeForm;document.addEventListener("keydown",escClose);$("cmX").focus();
+}
 function renderAlbum(){
   const v=$("album"),A=ACERVO,ff=fotosDaFamilia();
   const br=A.imagens.filter(i=>i.tipo==="brasao"),lu=A.imagens.filter(i=>i.tipo!=="brasao");
@@ -1722,8 +1738,7 @@ function renderAlbum(){
     ${(h.pessoas||[]).filter(i=>people.has(i)).length?`<p>Na árvore: ${h.pessoas.filter(i=>people.has(i)).map(i=>`<button class="link" data-go="${escT(i)}">${escT(name(i))}</button>`).join(", ")}</p>`:""}${fontes(h.fontes)}</div></article>`}).join("")}</section>`:""}
   ${br.length?`<section id="aBras"><h3>Brasões</h3><p class="guia">${escT(A.notaBrasoes||"")}</p><div class="brasoes">${br.map(i=>`<button class="peca" data-img="${escT(i.arq)}">${imgA(i)}<b>${escT(i.titulo)}</b><span>${escT(i.curta||"")}</span></button>`).join("")}</div></section>`:""}
   ${A.sobrenome.length?`<section id="aNome"><h3>Os primeiros Göcking que aparecem em papel</h3><p class="guia">${escT(A.notaSobrenome||"")}</p><ol class="regs">${A.sobrenome.map(r=>`<li><span class="a">${escT(r.ano)}</span><span class="o">${escT(r.titulo)}</span><p>${escT(r.texto)}</p>${certeza(r.certeza)}${fontes(r.fontes)}</li>`).join("")}</ol></section>`:""}
-  ${A.famosos.length?`<section id="aGente"><h3>Gente conhecida</h3><p class="guia">${escT(A.notaFamosos||"")}</p><div class="gente">${A.famosos.map(f=>{const r=eu&&f.id&&people.has(f.id)?kinLabel(f.id):"";
-    return `<article>${f.imagem?`<img class="ret" src="galeria/${escT(f.imagem)}" alt="Retrato de ${escT(f.nome)}" loading="lazy">`:`<span class="ret">${escT(initials(f.nome))}</span>`}<div><b>${f.id&&people.has(f.id)?`<button class="link" style="font:inherit" data-go="${escT(f.id)}">${escT(f.nome)}</button>`:escT(f.nome)}</b>${f.vida?`<span class="none">${escT(f.vida)}</span>`:""}<p>${escT(f.fez)}</p><p><b style="font:600 15px var(--sans);display:inline">${escT(r?r[0].toUpperCase()+r.slice(1)+". ":"")}</b>${escT(f.ligacao||"")}</p>${certeza(f.certeza)}${fontes(f.fontes)}</div></article>`}).join("")}</div></section>`:""}
+  ${A.famosos.length?`<section id="aGente"><h3>Gente conhecida</h3><p class="guia">${escT(A.notaFamosos||"")}</p>${[["Os que abriram o caminho no Brasil",0],["Ligados aos Göcking e Steitz de Suhl",1],["Mesmo sobrenome, parentesco não provado",2]].map(([t,g])=>{const l=A.famosos.filter(f=>(f.grupo||0)===g);return l.length?`<h4 class="gt">${t}</h4><div class="gente">${l.map(cartaoFamoso).join("")}</div>`:""}).join("")}</section>`:""}
   ${lu.length?`<section id="aLug"><h3>Lugares e papéis</h3><div class="mural">${lu.map(i=>`<button class="peca" data-img="${escT(i.arq)}">${imgA(i)}<b>${escT(i.titulo)}</b><span>${escT(i.curta||"")}</span></button>`).join("")}</div></section>`:""}
   <section id="aFot"><h3>Fotos da família</h3><p class="guia">${ff.length?"":"Ainda são poucas. "}${canEd?"Abra a ficha de alguém e toque em Adicionar foto, ou use o botão aqui embaixo.":"Quem entra com o convite da família pode colocar fotos."}</p>
   ${canEd?'<p><button class="btn primary grande" id="aAdd">Colocar uma foto</button></p>':""}<div class="fotosf">${ff.map(([a,id])=>`<button data-ff="${a}" data-quem="${escT(id)}"><span class="q"${fa(a)}></span>${escT(firstName(id))}</button>`).join("")}</div></section></div>`;
@@ -1732,6 +1747,7 @@ function renderAlbum(){
   const todas=[...A.imagens];
   v.querySelectorAll("[data-img]").forEach(b=>b.onclick=()=>luzAcervo(todas,todas.findIndex(x=>x.arq===b.dataset.img)));
   v.querySelectorAll("[data-ff]").forEach(b=>b.onclick=()=>luzFoto(b.dataset.quem,b.dataset.ff));
+  v.querySelectorAll("[data-cam]").forEach(b=>b.onclick=()=>verCaminho(b.dataset.cam));
   if($("aAdd"))$("aAdd").onclick=()=>escolherPessoa("De quem é a foto?","Procure a pessoa que aparece na foto.",id=>pedirFoto(id));
 }
 /* imagem grande */
@@ -1814,7 +1830,7 @@ function verParentesco(){
   const r=parente(famA,famB),A=firstName(famA),B=firstName(famB);
   if(!r){o.innerHTML=`<p class="parente">Ainda não achamos ligação entre ${escT(A)} e ${escT(B)}.</p>`;return}
   if(r.ids.length===1){o.innerHTML='<p class="parente">É a mesma pessoa.</p>';return}
-  o.innerHTML=`<p class="parente">${r.longe?`${escT(B)} e ${escT(A)} se ligam por casamentos na família`:`${escT(B)} é ${escT(r.par)} de ${escT(A)}`}</p>${correnteHtml(r)}`;
+  o.innerHTML=`<p class="parente">${r.longe?`${escT(B)} e ${escT(A)} se ligam por casamentos na família`:`${escT(B)} ${verbo(r)} ${escT(r.par)} de ${escT(A)}`}</p>${correnteHtml(r)}`;
   ligar(o);
 }
 function pintarRecados(){
@@ -2187,7 +2203,7 @@ async function start(){
   const m=/[#&]familia=([A-Za-z0-9]+)/.exec(location.hash);if(m)codigoLink=m[1].toUpperCase();
   const fb=window.firebase;let base=null;
   const [dd,ac]=await Promise.all([fetch("dados.json",{cache:"no-cache"}).then(r=>r.json()).catch(()=>null),fetch("acervo.json",{cache:"no-cache"}).then(r=>r.json()).catch(()=>null)]);
-  if(ac){ACERVO=Object.assign(ACERVO,ac);ACERVO.famosos.forEach(f=>{if(f.id)famosoDe.set(f.id,f)})}
+  if(ac){ACERVO=Object.assign(ACERVO,ac);ACERVO.famosos.forEach(f=>{if(f.id){famosoDe.set(f.id,f);if(f.imagem)retratoDe.set(f.nome,f.imagem)}})}
   if(dd){base=dd;FIXAS=new Set(dd.fixas||[]);Object.entries(dd.pessoas).forEach(([k,p])=>todos.set(k,p))}
   let desde=base?base.t:0,certos=new Map(todos),novos={};
   try{const c=JSON.parse(localStorage.getItem(KEYCACHE)||"null");if(c&&base&&c.t===base.t){novos=c.d||{};Object.entries(novos).forEach(([k,p])=>{todos.set(k,p);certos.set(k,p)});desde=Math.max(desde,(c.u||0)-120000)}}catch(e){}
