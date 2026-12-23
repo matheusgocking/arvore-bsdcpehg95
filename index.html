@@ -589,6 +589,7 @@ body>.top{order:-3}
 .dialog .corrente{flex-direction:column;overflow:visible;gap:4px}.dialog .corrente .el{flex-direction:row;width:auto;text-align:left;gap:14px;min-height:52px}.dialog .corrente .av{width:46px;height:46px;font-size:15px}.dialog .corrente .nm{font-size:18px}.dialog .corrente .lig{align-self:flex-start;transform:none;margin:0 0 0 24px;width:auto;border-top:0;border-left:2.5px solid var(--branch);padding:3px 0 3px 26px;font-size:14px}
 .indice{scrollbar-width:none}.indice::-webkit-scrollbar{display:none}
 .indice{background:var(--bg);border-radius:0 0 12px 12px}
+.desc{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px 30px}.desc b{font:700 20px/1.2 var(--serif)}.desc p{margin:4px 0;font-size:15.5px;line-height:1.5}.desc>div{border-top:1px solid var(--line);padding-top:12px}
 </style>
 
 <header class="top">
@@ -1710,9 +1711,9 @@ function confirmRestore(v){
 /* ---------- álbum: histórias, brasões, lugares, gente conhecida e fotos ---------- */
 let ACERVO={sobrenome:[],famosos:[],imagens:[],historias:[]},famosoDe=new Map(),retratoDe=new Map();
 const retrato=p=>{const r=p&&!p.foto&&retratoDe.get(p.nome);return r?` style="background-image:url('galeria/${r}');background-size:cover;background-position:top center;color:transparent"`:""};
-const CERT={doc:["doc","Comprovado em documento"],prov:["prov","Provável"],hipo:["hipo","Suposição"],nome:["hipo","Mesmo sobrenome, parentesco não provado"],fam:["prov","Contado pela família"]};
+const CERT={doc:["doc","Comprovado em documento"],prov:["prov","Provável"],hipo:["hipo","Suposição"],nome:["hipo","Nome igual ou parecido, parentesco não provado"],fam:["prov","Contado pela família"]};
 const certeza=c=>CERT[c]?`<span class="certeza ${CERT[c][0]}">${CERT[c][1]}</span>`:"";
-const linkOk=u=>/^https:\/\//.test(u||"");
+const linkOk=u=>/^https?:\/\//.test(u||"");
 const fontes=fs=>(fs&&fs.length)?`<p class="fnt">Fontes: ${fs.map(f=>linkOk(f.u)?`<a href="${escT(f.u)}" target="_blank" rel="noopener">${escT(f.t)}</a>`:escT(f.t)).join(", ")}</p>`:"";
 const imgA=(im,alt)=>`<img src="galeria/${escT(im.arq)}" alt="${escT(alt||im.titulo||"")}" loading="lazy"${im.w?` width="${+im.w}" height="${+im.h}"`:""}>`;
 function fotosDaFamilia(){const o=[];people.forEach((p,id)=>(p.fotos||[]).forEach(a=>{if(fotoIdOk(a))o.push([a,id])}));return o}
@@ -1736,7 +1737,7 @@ function renderAlbum(){
   ${A.historias.length?`<section id="aHist"><h3>Histórias</h3>${A.historias.map((h,i)=>{const im=h.imagem&&A.imagens.find(x=>x.arq===h.imagem);
     return `<article class="hst${im?"":" sem"}">${im?`<button class="peca" style="border:0;background:none;padding:0" data-img="${escT(im.arq)}">${imgA(im)}</button>`:""}<div><h3>${escT(h.titulo)}</h3>${certeza(h.certeza)}${(h.texto||[]).map(t=>`<p>${escT(t)}</p>`).join("")}
     ${(h.pessoas||[]).filter(i=>people.has(i)).length?`<p>Na árvore: ${h.pessoas.filter(i=>people.has(i)).map(i=>`<button class="link" data-go="${escT(i)}">${escT(name(i))}</button>`).join(", ")}</p>`:""}${fontes(h.fontes)}</div></article>`}).join("")}</section>`:""}
-  ${br.length?`<section id="aBras"><h3>Brasões</h3><p class="guia">${escT(A.notaBrasoes||"")}</p><div class="brasoes">${br.map(i=>`<button class="peca" data-img="${escT(i.arq)}">${imgA(i)}<b>${escT(i.titulo)}</b><span>${escT(i.curta||"")}</span></button>`).join("")}</div></section>`:""}
+  ${br.length?`<section id="aBras"><h3>Brasões</h3><p class="guia">${escT(A.notaBrasoes||"")}</p><div class="brasoes">${br.map(i=>`<button class="peca" data-img="${escT(i.arq)}">${imgA(i)}<b>${escT(i.titulo)}</b><span>${escT(i.curta||"")}</span></button>`).join("")}</div>${(A.brasoesTexto||[]).length?`<h4 class="gt">Descritos em livros antigos, sem desenho</h4><div class="desc">${A.brasoesTexto.map(b=>`<div><b>${escT(b.titulo)}</b><p>${escT(b.texto)}</p><span class="none">${escT(b.rel)}</span>${fontes(b.fontes)}</div>`).join("")}</div>`:""}</section>`:""}
   ${A.sobrenome.length?`<section id="aNome"><h3>Os primeiros Göcking que aparecem em papel</h3><p class="guia">${escT(A.notaSobrenome||"")}</p><ol class="regs">${A.sobrenome.map(r=>`<li><span class="a">${escT(r.ano)}</span><span class="o">${escT(r.titulo)}</span><p>${escT(r.texto)}</p>${certeza(r.certeza)}${fontes(r.fontes)}</li>`).join("")}</ol></section>`:""}
   ${A.famosos.length?`<section id="aGente"><h3>Gente conhecida</h3><p class="guia">${escT(A.notaFamosos||"")}</p>${[["Os que abriram o caminho no Brasil",0],["Ligados aos Göcking e Steitz de Suhl",1],["Mesmo sobrenome, parentesco não provado",2]].map(([t,g])=>{const l=A.famosos.filter(f=>(f.grupo||0)===g);return l.length?`<h4 class="gt">${t}</h4><div class="gente">${l.map(cartaoFamoso).join("")}</div>`:""}).join("")}</section>`:""}
   ${lu.length?`<section id="aLug"><h3>Lugares e papéis</h3><div class="mural">${lu.map(i=>`<button class="peca" data-img="${escT(i.arq)}">${imgA(i)}<b>${escT(i.titulo)}</b><span>${escT(i.curta||"")}</span></button>`).join("")}</div></section>`:""}
