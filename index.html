@@ -1600,7 +1600,7 @@ async function gravar(mudancas,acao,pessoa){
 async function mudar(id,campos,acao,msg){try{await gravar([{id,campos}],acao,id);render();toast(msg)}catch(err){toast(errMsg(err),5000)}}
 function errMsg(err){
   const c=err&&err.code;
-  if(c==="sem-entrada")return "Para mudar a árvore, entre com o convite da família.";
+  if(c==="sem-entrada")return "Para mudar a árvore, toque em Participar e escreva seu nome.";
   if(c==="permission-denied")return "A árvore não aceitou essa mudança. Recarregue a página e tente de novo.";
   if(c==="resource-exhausted")return "A árvore chegou ao limite de uso de hoje. Amanhã cedo ela volta a aceitar mudanças.";
   if(err&&err.foto)return err.foto;
@@ -1742,7 +1742,7 @@ function renderAlbum(){
   ${A.sobrenome.length?`<section id="aNome"><h3>Os primeiros Göcking que aparecem em papel</h3><p class="guia">${escT(A.notaSobrenome||"")}</p><ol class="regs">${A.sobrenome.map(r=>`<li><span class="a">${escT(r.ano)}</span><span class="o">${escT(r.titulo)}</span><p>${escT(r.texto)}</p>${certeza(r.certeza)}${fontes(r.fontes)}</li>`).join("")}</ol></section>`:""}
   ${A.famosos.length?`<section id="aGente"><h3>Gente conhecida</h3><p class="guia">${escT(A.notaFamosos||"")}</p>${[["Os que abriram o caminho no Brasil",0],["Ligados aos Göcking e Steitz de Suhl",1],["Mesmo sobrenome, parentesco não provado",2]].map(([t,g])=>{const l=A.famosos.filter(f=>(f.grupo||0)===g);return l.length?`<h4 class="gt">${t}</h4><div class="gente">${l.map(cartaoFamoso).join("")}</div>`:""}).join("")}</section>`:""}
   ${lu.length?`<section id="aLug"><h3>Lugares e papéis</h3><div class="mural">${lu.map(i=>`<button class="peca" data-img="${escT(i.arq)}">${imgA(i)}<b>${escT(i.titulo)}</b><span>${escT(i.curta||"")}</span></button>`).join("")}</div></section>`:""}
-  <section id="aFot"><h3>Fotos da família</h3><p class="guia">${ff.length?"":"Ainda são poucas. "}${canEd?"Abra a ficha de alguém e toque em Adicionar foto, ou use o botão aqui embaixo.":"Quem entra com o convite da família pode colocar fotos."}</p>
+  <section id="aFot"><h3>Fotos da família</h3><p class="guia">${ff.length?"":"Ainda são poucas. "}${canEd?"Abra a ficha de alguém e toque em Adicionar foto, ou use o botão aqui embaixo.":"Toque em Participar para colocar fotos."}</p>
   ${canEd?'<p><button class="btn primary grande" id="aAdd">Colocar uma foto</button></p>':""}<div class="fotosf">${ff.map(([a,id])=>`<button data-ff="${a}" data-quem="${escT(id)}"><span class="q"${fa(a)}></span>${escT(firstName(id))}</button>`).join("")}</div></section></div>`;
   ligar(v);
   v.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>$(b.dataset.sec).scrollIntoView({behavior:"smooth"}));
@@ -1802,14 +1802,14 @@ function renderFamilia(){
   const v=$("familia");if(famA===null||!people.has(famA))famA=eu&&people.has(eu)?eu:null;if(famB&&!people.has(famB))famB=null;
   const an=aniversarios();
   v.innerHTML=`<div class="larg">
-  ${canEd?"":`<section><div class="convite" style="grid-template-columns:1fr"><div><h3>Você é da família?</h3><p style="font-size:16px;margin:0 0 14px">Com o código do convite você adiciona parentes, coloca fotos, escreve recados e entra no placar do jogo.</p><button class="btn primary grande" id="fmE">Entrar com o convite</button></div></div></section>`}
+  ${canEd?"":`<section><div class="convite" style="grid-template-columns:1fr"><div><h3>Você é da família?</h3><p style="font-size:16px;margin:0 0 14px">Escreva seu nome e você já adiciona parentes, coloca fotos, escreve recados e entra no placar do jogo.</p><button class="btn primary grande" id="fmE">Participar</button></div></div></section>`}
   ${papel==="dono"?'<section id="fmConv"><h2>Convidar a família</h2><div id="fmC"><p class="hint">Preparando o convite...</p></div></section>':""}
   <section><h2>Que parente é esse?</h2><p class="guia">Escolha duas pessoas e veja o parentesco e o caminho entre elas.</p>
     <div class="duas"><div class="esc"><label for="pA">Primeira pessoa</label><input id="pA" type="search" autocomplete="off" placeholder="Escreva um nome" value="${famA?escT(name(famA)):""}"><div class="results" id="pAr" hidden></div></div>
     <div class="esc"><label for="pB">Segunda pessoa</label><input id="pB" type="search" autocomplete="off" placeholder="Escreva outro nome" value="${famB?escT(name(famB)):""}"><div class="results" id="pBr" hidden></div></div></div>
     <p style="margin:12px 0 0"><button class="btn" id="pS">Sortear um parente</button></p><div id="pO" aria-live="polite"></div></section>
   <section><div class="jogar"><h2>Quem conhece mais a família?</h2><p style="font-size:17px;max-width:56ch;margin:0 0 16px">Dez perguntas sorteadas da árvore. Quem responde certo e rápido faz mais pontos.</p><button class="btn primary grande" id="jgo">Jogar</button><div id="plc"></div></div></section>
-  <div class="faixa"><section><h2>Mural de recados</h2>${canEd?`<div class="escrever"><textarea id="rT" maxlength="1400" placeholder="Uma lembrança, um abraço, uma história de alguém da árvore" aria-label="Seu recado"></textarea><div class="row" style="margin:8px 0 6px"><button class="btn primary" id="rG">Publicar</button><label class="btn" style="position:relative;display:inline-flex;align-items:center;cursor:pointer"><span id="rFn">Juntar uma foto</span><input type="file" accept="image/*" id="rF" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></div><ul class="lista" id="rL"></ul>`:'<p class="guia">Os recados aparecem para quem entrou com o convite.</p>'}</section>
+  <div class="faixa"><section><h2>Mural de recados</h2>${canEd?`<div class="escrever"><textarea id="rT" maxlength="1400" placeholder="Uma lembrança, um abraço, uma história de alguém da árvore" aria-label="Seu recado"></textarea><div class="row" style="margin:8px 0 6px"><button class="btn primary" id="rG">Publicar</button><label class="btn" style="position:relative;display:inline-flex;align-items:center;cursor:pointer"><span id="rFn">Juntar uma foto</span><input type="file" accept="image/*" id="rF" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></div><ul class="lista" id="rL"></ul>`:'<p class="guia">Os recados aparecem para quem participa. Toque em Participar.</p>'}</section>
   <div>${canEd?`<section style="margin-bottom:34px"><h3>Próximos aniversários</h3>${an.length?`<ul class="lista">${an.map(a=>`<li>${avatar(P(a.id),"av "+sexCls(P(a.id)))}<div class="tx"><button class="link" data-go="${escT(a.id)}">${escT(firstName(a.id))}</button><small>${a.dias===0?"É hoje!":a.dias===1?"Amanhã":a.b.d+" de "+MESES[a.b.m-1]}, faz ${a.faz} anos</small></div></li>`).join("")}</ul>`:'<p class="guia">Ninguém com dia e mês registrados ainda.</p>'}<p class="hint">Faltou alguém? Abra a ficha da pessoa e escreva o dia em que ela nasceu.</p></section>`:""}
   ${canEd?'<section><h3>Novidades na árvore</h3><ul class="lista" id="nL"></ul></section>':""}</div></div></div>`;
   ligar(v);
@@ -1855,19 +1855,20 @@ const LETRAS="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const novoCodigo=()=>[...crypto.getRandomValues(new Uint32Array(8))].map(n=>LETRAS[n%LETRAS.length]).join("");
 let convite=null;
 async function garantirConvite(){const r=db.collection("config").doc("convite"),d=await r.get();if(d.exists&&d.data().codigo)convite=d.data().codigo;else{convite=novoCodigo();await r.set({codigo:convite,quando:new Date().toISOString()})}return convite}
-const linkConvite=()=>location.origin+location.pathname+"#familia="+convite;
+const linkConvite=()=>location.origin+location.pathname+(aberta?"":"#familia="+convite);
 async function pintarConvite(){
   const o=$("fmC");if(!o)return;
-  try{if(!convite)await garantirConvite()}catch(e){o.innerHTML='<p class="warn">Não deu para abrir o convite. Confira a internet e recarregue.</p>';return}
+  try{if(!convite)await garantirConvite();await lerEntrada()}catch(e){o.innerHTML='<p class="warn">Não deu para abrir o convite. Confira a internet e recarregue.</p>';return}
   if(!$("fmC"))return;
-  const txt="Esta é a árvore da nossa família! Entre pelo link, diga seu nome e já pode colocar fotos, histórias e quem está faltando:\n"+linkConvite();
-  $("fmC").innerHTML=`<div class="convite"><div class="qr" id="qr" role="img" aria-label="Código QR do convite"></div><div><p style="font-size:17px;margin:0 0 12px">Mande o link no grupo ou mostre este código para apontarem a câmera. Quem entrar por ele pode adicionar pessoas, mudar dados e colocar fotos.</p>
-    <p style="margin:0 0 14px">Código: <code>${escT(convite)}</code></p><div class="row"><button class="btn primary" id="cW">Mandar no WhatsApp</button><button class="btn" id="cC">Copiar o link</button><button class="btn" id="cQ">QR em tela cheia</button></div>
-    <div class="row" style="margin-top:8px"><button class="linkbtn" id="cM">Ver quem entrou</button><button class="linkbtn" id="cT">Trocar o código</button><button class="linkbtn" id="cV">Cópias da árvore</button></div></div></div><div id="cL"></div>`;
+  const txt="Esta é a árvore da nossa família! Abra o link, escreva seu nome e já pode colocar fotos, histórias e quem está faltando:\n"+linkConvite();
+  $("fmC").innerHTML=`<div class="convite"><div class="qr" id="qr" role="img" aria-label="Código QR do convite"></div><div><p style="font-size:17px;margin:0 0 12px">Mande o link no grupo ou mostre este código para apontarem a câmera. Quem abrir escreve o nome e já pode adicionar pessoas, mudar dados e colocar fotos.</p>
+    <p style="margin:0 0 14px">${aberta?"A entrada está aberta: vale para qualquer pessoa com o endereço do site.":"A entrada está fechada: só entra gente nova por este link."}</p><div class="row"><button class="btn primary" id="cW">Mandar no WhatsApp</button><button class="btn" id="cC">Copiar o link</button><button class="btn" id="cQ">QR em tela cheia</button></div>
+    <div class="row" style="margin-top:8px"><button class="linkbtn" id="cM">Ver quem entrou</button><button class="linkbtn" id="cE">${aberta?"Fechar a entrada":"Abrir a entrada"}</button>${aberta?"":'<button class="linkbtn" id="cT">Trocar o link</button>'}<button class="linkbtn" id="cV">Cópias da árvore</button></div></div></div><div id="cL"></div>`;
   $("cW").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");
   $("cC").onclick=async()=>{try{await navigator.clipboard.writeText(linkConvite());toast("Link copiado.")}catch(e){prompt("Copie o link:",linkConvite())}};
   $("cV").onclick=openHist;
-  $("cT").onclick=async e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent="Trocar mesmo? O link antigo para de valer";return}const c=novoCodigo();try{await db.collection("config").doc("convite").set({codigo:c,quando:new Date().toISOString()});convite=c;pintarConvite();toast("Código trocado. Quem já entrou continua dentro.",4500)}catch(er){toast(errMsg(er),5000)}};
+  $("cE").onclick=async()=>{try{await db.collection("config").doc("entrada").set({aberta:!aberta});await pintarConvite();toast(aberta?"Entrada aberta.":"Entrada fechada. Quem já entrou continua dentro.",4500)}catch(er){toast(errMsg(er),5000)}};
+  if($("cT"))$("cT").onclick=async e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent="Trocar mesmo? O link antigo para de valer";return}const c=novoCodigo();try{await db.collection("config").doc("convite").set({codigo:c,quando:new Date().toISOString()});convite=c;pintarConvite();toast("Link trocado. Quem já entrou continua dentro.",4500)}catch(er){toast(errMsg(er),5000)}};
   $("cM").onclick=verMembros;
   try{if(!window.qrcode)await mpLoad("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js");
     const q=qrcode(0,"M");q.addData(linkConvite());q.make();const sv=q.createSvgTag({cellSize:4,margin:0,scalable:true});$("qr").innerHTML=sv;
@@ -1877,7 +1878,7 @@ async function pintarConvite(){
 async function verMembros(){
   const o=$("cL");o.innerHTML='<p class="hint">Abrindo...</p>';
   try{const q=await db.collection("membros").limit(150).get();const l=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.quando).localeCompare(String(a.quando)));
-    o.innerHTML=l.length?`<ul class="lista">${l.map(m=>`<li><div class="tx"><b>${escT(m.nome)}</b>${m.pessoa&&people.has(m.pessoa)?" ("+escT(name(m.pessoa))+")":""}<small>entrou em ${escT(fmtQ(m.quando))}${m.ativo?"":", bloqueado"}</small></div><button class="btn" data-mb="${escT(m.id)}" data-at="${m.ativo?1:""}">${m.ativo?"Bloquear":"Liberar"}</button></li>`).join("")}</ul>`:'<p class="hint">Ninguém entrou pelo convite ainda.</p>';
+    o.innerHTML=l.length?`<ul class="lista">${l.map(m=>`<li><div class="tx"><b>${escT(m.nome)}</b>${m.pessoa&&people.has(m.pessoa)?" ("+escT(name(m.pessoa))+")":""}<small>entrou em ${escT(fmtQ(m.quando))}${m.ativo?"":", bloqueado"}</small></div><button class="btn" data-mb="${escT(m.id)}" data-at="${m.ativo?1:""}">${m.ativo?"Bloquear":"Liberar"}</button></li>`).join("")}</ul>`:'<p class="hint">Ninguém entrou ainda.</p>';
     o.querySelectorAll("[data-mb]").forEach(b=>b.onclick=async()=>{try{await db.collection("membros").doc(b.dataset.mb).update({ativo:!b.dataset.at});verMembros()}catch(e){toast(errMsg(e),5000)}})}
   catch(e){o.innerHTML='<p class="warn">Não deu para abrir a lista agora.</p>'}
 }
@@ -1920,7 +1921,7 @@ function jogar(){
   };
   const final=async()=>{
     const fr=acertos>=9?"Você conhece essa família como ninguém.":acertos>=6?"Muito bom. Falta pouco para virar o historiador da família.":acertos>=3?"Dá para melhorar: passeie pela árvore e tente outra vez.":"Hora de puxar conversa com os mais velhos.";
-    d.innerHTML=`<div class="in" style="text-align:center;align-items:center"><p class="pts">${pts}</p><h2>${acertos} de ${qs.length} certas</h2><p style="font-size:18px;margin:0">${fr}</p><div class="row" style="margin-top:18px;justify-content:center"><button class="btn primary grande" data-r>Jogar de novo</button><button class="btn grande" data-s>Fechar</button></div><p class="hint">${canEd?"":"Entre com o convite da família para o seu resultado aparecer no placar."}</p></div>`;
+    d.innerHTML=`<div class="in" style="text-align:center;align-items:center"><p class="pts">${pts}</p><h2>${acertos} de ${qs.length} certas</h2><p style="font-size:18px;margin:0">${fr}</p><div class="row" style="margin-top:18px;justify-content:center"><button class="btn primary grande" data-r>Jogar de novo</button><button class="btn grande" data-s>Fechar</button></div><p class="hint">${canEd?"":"Toque em Participar para o seu resultado aparecer no placar."}</p></div>`;
     d.querySelector("[data-s]").onclick=sair;d.querySelector("[data-r]").onclick=()=>{sair();jogar()};
     if(canEd&&uid){try{const r=db.collection("placar").doc(uid),a=await r.get();if(!a.exists||(+a.data().pontos||0)<pts)await r.set({nome:meuNome.slice(0,80)||"Alguém",pontos:Math.min(1500,pts),em:FV().serverTimestamp()});await lerPlacar()}catch(e){}}
   };
@@ -2151,32 +2152,38 @@ function botaoQuem(){
   b.textContent=eu&&people.has(eu)?firstName(eu):"Quem é você?";
   l.textContent=canEd?(papel==="dono"?"Sair":"Minha entrada"):"Participar";l.classList.toggle("primary",!canEd);l.hidden=papel==="membro";
 }
-function pedirConvite(cod){
-  if(typeof cod!=="string")cod=codigoLink;
-  const ov=$("overlay"),sug=eu&&people.has(eu)?name(eu):"";
-  ov.innerHTML=`<form class="dialog" id="cf" novalidate role="dialog" aria-labelledby="cT"><h2 id="cT">Entre na árvore da família</h2><p class="sub">${cod?"Diga seu nome e pronto. Não precisa de senha nem de conta.":"Escreva seu nome e o código que veio no convite. Não precisa de senha nem de conta."}</p>
-    <div class="f"><label for="cN">Seu nome</label><input id="cN" value="${escT(sug)}" autocomplete="name" maxlength="78"></div>
-    <div class="f"${cod?" hidden":""}><label for="cK">Código do convite</label><input id="cK" value="${escT(cod||"")}" autocomplete="off" autocapitalize="characters" maxlength="20"></div>
+let aberta=true;
+async function lerEntrada(){try{const d=await db.collection("config").doc("entrada").get();aberta=!d.exists||d.data().aberta!==false}catch(e){}}
+async function entrar(n){
+  if(!auth.currentUser)await auth.signInAnonymously();
+  const u=auth.currentUser,r=db.collection("membros").doc(u.uid),ja=await r.get();
+  if(ja.exists){if(!ja.data().ativo){const e=new Error("pausada");e.code="pausada";throw e}}
+  else await r.set({nome:n,codigo:codigoLink||"",ativo:true,quando:new Date().toISOString(),pessoa:eu||""});
+  uid=u.uid;meuNome=ja.exists?ja.data().nome||n:n;papel="membro";canEd=true;botaoQuem();
+}
+function pedirConvite(){
+  const ov=$("overlay"),sug=eu&&people.has(eu)?name(eu):"",pode=aberta||!!codigoLink;
+  ov.innerHTML=`<form class="dialog" id="cf" novalidate role="dialog" aria-labelledby="cT"><h2 id="cT">${pode?"Entre na árvore da família":"A entrada está fechada"}</h2><p class="sub">${pode?"Escreva seu nome e pronto. Não precisa de senha nem de conta.":"Dá para ver tudo. Para mudar a árvore, peça ao Matheus o link do convite."}</p>
+    <div class="f"${pode?"":" hidden"}><label for="cN">Seu nome</label><input id="cN" value="${escT(sug)}" autocomplete="name" maxlength="78"></div>
     <p class="warn" id="cW" hidden></p>
-    <p class="hint">Seu nome aparece ao lado do que você mudar. As fichas e fotos podem ser vistas por quem tiver o link da árvore.</p>
-    <div class="actions"><button type="button" class="btn" id="cNo">Só olhar</button><button class="btn primary" id="cGo">Entrar</button></div>
-    ${cod?"":'<p style="margin:14px 0 0"><button type="button" class="linkbtn" id="cD">Sou o Matheus, entrar com o Google</button></p>'}</form>`;
+    ${pode?'<p class="hint">Seu nome aparece ao lado do que você mudar. As fichas e fotos podem ser vistas por quem tiver o endereço da árvore.</p>':""}
+    <div class="actions"><button type="button" class="btn" id="cNo">Só olhar</button>${pode?'<button class="btn primary" id="cGo">Entrar</button>':""}</div>
+    ${codigoLink?"":'<p style="margin:14px 0 0"><button type="button" class="linkbtn" id="cD">Sou o Matheus, entrar com o Google</button></p>'}</form>`;
   ov.hidden=false;document.addEventListener("keydown",escClose);$("cNo").onclick=()=>{closeForm();if(!eu)showWho()};
   if($("cD"))$("cD").onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());closeForm()}catch(e){if(!/popup-closed|cancelled/.test(e.code||""))toast("Não deu para entrar agora. Tente de novo.")}};
   const av=t=>{$("cW").textContent=t;$("cW").hidden=!t};
-  $("cf").onsubmit=async e=>{e.preventDefault();const n=$("cN").value.trim().replace(/\s+/g," "),k=$("cK").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
-    if(!n){av("Escreva seu nome.");$("cN").focus();return}if(!k){av("Escreva o código do convite.");$("cK").focus();return}
+  $("cf").onsubmit=async e=>{e.preventDefault();if(!pode)return;const n=$("cN").value.trim().replace(/\s+/g," ");
+    if(!n){av("Escreva seu nome.");$("cN").focus();return}
     av("");$("cGo").disabled=true;$("cGo").textContent="Entrando...";
     try{
-      if(!auth.currentUser)await auth.signInAnonymously();
-      const u=auth.currentUser;await db.collection("membros").doc(u.uid).set({nome:n,codigo:k,ativo:true,quando:new Date().toISOString(),pessoa:eu||""});
-      uid=u.uid;meuNome=n;papel="membro";canEd=true;closeForm();$("who").hidden=true;botaoQuem();
+      await entrar(n);closeForm();$("who").hidden=true;
       const h=achar(n,2);
       if(!eu){if(h.length===1&&norm(name(h[0]))===norm(n))souEu(h[0]);else{showWho();if(h.length){whoPick(null);$("whoQ").value=n;whoList()}}}
       else{render();toast("Pronto, "+n.split(" ")[0]+". Você já pode mexer na árvore.",4000)}
     }catch(er){
       if($("cGo")){$("cGo").disabled=false;$("cGo").textContent="Entrar";
-        if(er.code==="permission-denied"){av("Esse código não confere. Peça o link de novo no grupo da família.");$("cK").closest(".f").hidden=false}
+        if(er.code==="pausada")av("Sua entrada está pausada. Fale com o Matheus.");
+        else if(er.code==="permission-denied")av("A entrada está fechada agora. Peça ao Matheus o link do convite.");
         else if(er.code==="auth/too-many-requests")av("Muita gente entrou ao mesmo tempo. Espere um minuto e tente de novo.");
         else av("Não deu para entrar agora. Confira a internet e tente de novo.")}
     }};
@@ -2185,12 +2192,14 @@ function pedirConvite(cod){
 function souEu(id){
   eu=id;kinMemo=new Map();try{localStorage.setItem("arvore-eu",eu)}catch(e){}
   cur=eu;trail=[];selected=eu;famA=eu;view="caminho";saveView();$("who").hidden=true;render();
-  toast("Oi, "+firstName(eu).split(" ")[0]+"! Toque no pai ou na mãe para subir na história.",4000);
+  const oi="Oi, "+firstName(eu).split(" ")[0]+"! ";
+  if(!canEd&&db&&auth&&(aberta||codigoLink))entrar(name(eu)).then(()=>{render();toast(oi+"Você já pode mexer na árvore. Seu nome aparece ao lado do que mudar.",5000)}).catch(()=>toast(oi+"Toque no pai ou na mãe para subir na história.",4000));
+  else toast(oi+"Toque no pai ou na mãe para subir na história.",4000);
   if(papel==="membro"&&uid)db.collection("membros").doc(uid).update({pessoa:eu}).catch(()=>{});
 }
 async function papelDe(u){
   const g=!!u&&(u.email||"").toLowerCase()===OWNER&&u.emailVerified===true;
-  if(u&&!g&&!u.isAnonymous){toast("Esta conta não é a do Matheus. Para participar, use o convite da família.",5000);auth.signOut();return}
+  if(u&&!g&&!u.isAnonymous){toast("Esta conta não é a do Matheus. Toque em Participar e escreva só o seu nome.",5000);auth.signOut();return}
   let pp="",nm="";
   if(g){pp="dono";nm="Matheus"}
   else if(u){try{const d=await db.collection("membros").doc(u.uid).get();if(d.exists&&d.data().ativo){pp="membro";nm=d.data().nome||"";if(!eu&&d.data().pessoa&&people.has(d.data().pessoa))eu=d.data().pessoa}else if(d.exists)toast("Sua entrada está pausada. Fale com o Matheus.",5000)}catch(e){}}
@@ -2216,11 +2225,11 @@ async function start(){
   };
   if(!fb){abrir();if(!loaded)$("empty").innerHTML='<div><h2>A árvore não abriu aqui</h2><p>Confira a internet e recarregue a página.</p></div>';else{status("Sem internet: dá para ver a árvore, mas não para mudar.");if(!eu)showWho()}return}
   fb.initializeApp(FBCFG);db=fb.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
-  auth=fb.auth();
+  auth=fb.auth();lerEntrada();
   abrir();
   $("loginBtn").onclick=()=>{if(papel==="dono"){auth.signOut();toast("Você saiu.")}else pedirConvite()};
   let primeira=true;
-  auth.onAuthStateChanged(async u=>{await papelDe(u);if(primeira){primeira=false;if(codigoLink&&!canEd)pedirConvite(codigoLink);else if(!eu&&loaded)showWho()}});
+  auth.onAuthStateChanged(async u=>{await papelDe(u);if(primeira){primeira=false;if(codigoLink&&!canEd)pedirConvite();else if(!eu&&loaded)showWho()}});
   let ult=0;
   db.collection("pessoas").where("em",">",new Date(desde)).onSnapshot(s=>{
     status("");
