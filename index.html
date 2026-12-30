@@ -660,6 +660,7 @@ let db=null, assets=null, people=new Map(), selected=null, scale=1, loaded=false
 try{eu=localStorage.getItem("arvore-eu")||null}catch(e){}
 const initials=n=>String(n||"?").replace(/\s*[(,].*$/,"").split(/\s+/).filter(Boolean).filter((w,i,a)=>i===0||i===a.length-1).map(w=>w[0]).join("").toUpperCase();
 const $=id=>document.getElementById(id);
+const linkNotas=t=>escT(t).replace(/(https?:\/\/[^\s<]+)|(?<![\/\d:])([13]:[12]:[A-Z0-9]{4}(?:-[A-Z0-9]{1,5}){1,4})|(FamilySearch[ (:]{1,3})([A-Z0-9]{4}-[A-Z0-9]{3})(?![A-Z0-9-])/g,(m,u,ark,pre,pid)=>{const a=(h,x)=>`<a href="${h}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${x}</a>`;if(ark)return a("https://www.familysearch.org/ark:/61903/"+ark,ark);if(pid)return pre+a("https://www.familysearch.org/pt/tree/person/details/"+pid,pid);const fim=(/(?:&quot;|&#39;|&gt;|[.,;:)\]])+$/.exec(u)||[""])[0];u=u.slice(0,u.length-fim.length);return a(u,u)+fim});
 const escT=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function toast(msg,ms){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms||3400)}
@@ -1246,7 +1247,7 @@ function personBody(id){
   if(show(p.feitos))h+=sec("feitos","Histórias e feitos",firstLine(p.feitos),p.feitos?`<p class="txt">${escT(p.feitos)}</p>`:'<p class="none">Nada registrado ainda.</p>');
   const fotos=(p.fotos||[]).filter(Boolean);
   if(fotos.length)h+=sec("fotos","Fotos",fotos.length+(fotos.length===1?" foto":" fotos"),`<div class="photos">${fotos.map(a=>`<button class="ver" data-verf="${escT(a)}"${fa(a)} aria-label="Ver a foto grande"></button>`).join("")}</div>`);
-  if(p.notas)h+=sec("fontes","Fontes e notas","",`<p class="txt src" style="font-size:13px">${escT(p.notas)}</p>`);
+  if(p.notas)h+=sec("fontes","Fontes e notas","",`<p class="txt src" style="font-size:13px">${linkNotas(p.notas)}</p>`);
   if(canEd)h+=`<div style="margin-top:16px"><p style="font:700 20px var(--serif);margin:0 0 8px">Quem falta perto de ${escT(name(id).split(" ")[0])}?</p><div class="adds">
       ${pai.length?"":'<button class="btn" data-add="pai">+ Pai</button>'}${mae.length?"":'<button class="btn" data-add="mae">+ Mãe</button>'}
       <button class="btn" data-add="conjuge">+ Cônjuge</button><button class="btn" data-add="filho">+ Filho ou filha</button><button class="btn" data-add="irmao">+ Irmão ou irmã</button></div>
